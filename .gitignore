@@ -7,10 +7,17 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+server/node_modules
+
+# Build output
 dist
 dist-ssr
 *.local
+
+# Data files (uncomment to ignore task data)
+# server/data/tasks.json
 
 # Editor directories and files
 .vscode/*

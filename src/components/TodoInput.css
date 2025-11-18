@@ -2,6 +2,7 @@
   display: flex;
   gap: 12px;
   margin-bottom: 20px;
+  align-items: center;
 }
 
 .todo-input {
@@ -25,6 +26,43 @@
   color: #999;
 }
 
+.todo-selectors {
+  display: flex;
+  gap: 8px;
+}
+
+.priority-select,
+.difficulty-select {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.priority-select option,
+.difficulty-select option {
+  background: white;
+  color: #333;
+  font-weight: 600;
+}
+
+.priority-select:hover,
+.difficulty-select:hover {
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.priority-select:focus,
+.difficulty-select:focus {
+  outline: none;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
 .add-button {
   padding: 16px 32px;
   font-size: 16px;
@@ -45,5 +83,23 @@
 
 .add-button:active {
   transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .todo-input-form {
+    flex-wrap: wrap;
+  }
+
+  .todo-input {
+    width: 100%;
+  }
+
+  .todo-selectors {
+    flex: 1;
+  }
+
+  .add-button {
+    flex: 1;
+  }
 }
 
