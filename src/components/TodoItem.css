@@ -1,59 +1,85 @@
 .todo-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* 改为顶部对齐，适应展开备注后的高度变化 */
   justify-content: space-between;
   padding: 16px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  cursor: move;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+  position: relative;
+  overflow: hidden;
 }
 
 .todo-item:hover {
-  background: #f0f0f0;
-  transform: translateX(4px);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(99, 102, 241, 0.1);
 }
 
 .todo-item.completed {
-  opacity: 0.7;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
+
+.todo-item.completed .todo-text {
+  color: var(--text-light);
+  text-decoration: line-through;
 }
 
 .todo-item.dragging {
-  opacity: 0.5;
-  transform: scale(1.05);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  opacity: 0.6;
+  transform: scale(1.02);
+  box-shadow: var(--shadow-lg);
+  z-index: 10;
+  cursor: grabbing;
 }
 
 .todo-item-main {
   flex: 1;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%; /* 确保宽度撑开 */
 }
 
 .drag-handle {
-  cursor: move;
-  font-size: 18px;
-  color: #999;
-  user-select: none;
+  cursor: grab;
+  color: var(--text-light);
+  padding: 4px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-top: 2px;
+  flex-shrink: 0; /* 防止被压缩 */
+}
+
+.todo-item:hover .drag-handle {
+  opacity: 1;
 }
 
 .drag-handle:hover {
-  color: #667eea;
+  background: var(--bg-body);
+  color: var(--text-secondary);
 }
 
 .todo-checkbox {
   width: 20px;
   height: 20px;
+  margin-top: 4px;
   cursor: pointer;
-  accent-color: #667eea;
+  accent-color: var(--primary);
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .todo-content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0; /* 防止内容溢出 */
 }
 
 .todo-meta {
@@ -61,6 +87,7 @@
   gap: 8px;
   align-items: center;
   min-height: 24px;
+  flex-wrap: wrap; /* 允许换行 */
 }
 
 .priority-badge,
@@ -68,136 +95,133 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 8px;
-  font-size: 11px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
   font-weight: 700;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.025em;
+  box-shadow: var(--shadow-sm);
 }
 
 /* 优先级样式 */
 .priority-badge {
-  background: #667eea;
   color: white;
 }
 
-.priority-P1 {
-  background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%);
-}
-
-.priority-P2 {
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-}
-
-.priority-P3 {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
-}
-
-.priority-P4 {
-  background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
-}
+.priority-P1 { background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%); }
+.priority-P2 { background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+.priority-P3 { background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); }
+.priority-P4 { background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%); }
 
 /* 难度样式 */
 .difficulty-badge {
-  background: #10b981;
   color: white;
 }
 
-.difficulty-易 {
-  background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-}
-
-.difficulty-中 {
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-}
-
-.difficulty-难 {
-  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
-}
-
-.todo-date {
-  font-size: 12px;
-  color: #999;
-  font-weight: 500;
-  display: none; /* 隐藏单个任务的日期，因为已经有日期分组 */
-}
+.difficulty-易 { background: linear-gradient(135deg, #10b981 0%, #34d399 100%); }
+.difficulty-中 { background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+.difficulty-难 { background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); }
 
 .todo-text {
-  font-size: 16px;
-  color: #333;
+  font-size: 1rem;
+  color: var(--text-main);
   line-height: 1.5;
   cursor: text;
-}
-
-.todo-text:hover {
-  background: rgba(102, 126, 234, 0.05);
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.todo-item.completed .todo-text {
-  text-decoration: line-through;
-  color: #999;
+  transition: color 0.2s;
+  word-break: break-word; /* 防止长单词溢出 */
 }
 
 .todo-edit-input {
-  font-size: 16px;
-  color: #333;
+  font-size: 1rem;
+  color: var(--text-main);
   line-height: 1.5;
-  border: 2px solid #667eea;
-  border-radius: 6px;
-  padding: 4px 8px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
   width: 100%;
   outline: none;
+  background: var(--bg-input);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 8px;
+}
+
+.todo-edit-notes {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.todo-edit-notes:focus {
+  border-color: var(--primary);
+  background: white;
+}
+
+/* 备注显示部分 */
+.todo-notes-section {
+  margin-top: 4px;
+}
+
+.notes-toggle-sm {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s;
+}
+
+.notes-toggle-sm:hover {
+  color: var(--primary);
+}
+
+.todo-notes-content {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  white-space: pre-wrap; /* 保留换行 */
+  line-height: 1.5;
+  animation: fadeIn 0.2s ease-out;
+  border-left: 3px solid var(--primary);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .todo-actions {
   display: flex;
   gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-left: 12px;
+  flex-shrink: 0;
 }
 
-.edit-button {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: #667eea;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all 0.3s ease;
-  opacity: 0.7;
-}
-
-.edit-button:hover {
+.todo-item:hover .todo-actions,
+.todo-item:focus-within .todo-actions {
   opacity: 1;
-  transform: scale(1.1);
 }
 
-.save-button {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: #10b981;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 18px;
-  transition: all 0.3s ease;
-  opacity: 0.7;
-}
-
-.save-button:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
+.edit-button,
+.delete-button,
+.save-button,
 .cancel-button {
   width: 32px;
   height: 32px;
@@ -205,43 +229,49 @@
   align-items: center;
   justify-content: center;
   border: none;
-  background: #6b7280;
-  color: white;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 16px;
-  transition: all 0.3s ease;
-  opacity: 0.7;
+  font-size: 1rem;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
 }
 
-.cancel-button:hover {
-  opacity: 1;
-  transform: scale(1.1);
+.edit-button {
+  background: var(--bg-body);
+  color: var(--primary);
+}
+
+.edit-button:hover {
+  background: var(--primary);
+  color: white;
 }
 
 .delete-button {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: #ff4757;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all 0.3s ease;
-  opacity: 0.7;
+  background: var(--bg-body);
+  color: var(--danger);
 }
 
 .delete-button:hover {
-  opacity: 1;
-  transform: scale(1.1);
+  background: var(--danger);
+  color: white;
 }
 
-.delete-button:active, .edit-button:active, .save-button:active, .cancel-button:active {
-  transform: scale(0.95);
+.save-button {
+  background: var(--success);
+  color: white;
+}
+
+.save-button:hover {
+  background: #059669;
+}
+
+.cancel-button {
+  background: var(--text-light);
+  color: white;
+}
+
+.cancel-button:hover {
+  background: var(--text-secondary);
 }
 
 /* 编辑模式下的选择器 */
@@ -277,3 +307,16 @@
   transform: scale(1.05);
 }
 
+@media (max-width: 768px) {
+  .todo-item {
+    padding: 12px;
+  }
+  
+  .todo-actions {
+    opacity: 1; /* 移动端常显 */
+  }
+  
+  .drag-handle {
+    opacity: 1;
+  }
+}

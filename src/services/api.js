@@ -8,11 +8,11 @@ export async function fetchTasks() {
 }
 
 // 添加任务
-export async function createTask(content, priority, difficulty) {
+export async function createTask(content, priority, difficulty, notes) {
   const response = await fetch(`${API_BASE_URL}/tasks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, priority, difficulty })
+    body: JSON.stringify({ content, priority, difficulty, notes })
   })
   if (!response.ok) throw new Error('添加任务失败')
   return response.json()

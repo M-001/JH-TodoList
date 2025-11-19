@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import TodoInput from './components/TodoInput'
 import TodoList from './components/TodoList'
 import * as api from './services/api'
@@ -10,11 +10,7 @@ function App() {
   const [error, setError] = useState(null)
 
   // 从服务器加载数据
-  useEffect(() => {
-    loadTasks()
-  }, [])
-
-  const loadTasks = async () => {
+  const loadTasks = useCallback(async () => {
     try {
       setLoading(true)
       const data = await api.fetchTasks()
@@ -26,70 +22,83 @@ function App() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    loadTasks()
+  }, [loadTasks])
 
   // 添加任务
-  const addTask = async (content, priority, difficulty) => {
+  const addTask = useCallback(async (content, priority, difficulty, notes) => {
     try {
-      const newTask = await api.createTask(content, priority, difficulty)
-      setTasks([newTask, ...tasks])
+      const newTask = await api.createTask(content, priority, difficulty, notes)
+      setTasks(prev => [newTask, ...prev])
     } catch (error) {
       console.error('添加任务失败:', error)
       alert('添加任务失败')
     }
-  }
+  }, [])
 
   // 切换任务状态
-  const toggleTask = async (id) => {
-    const task = tasks.find(t => t.id === id)
-    if (!task) return
-
-    try {
-      await api.updateTask(id, { completed: !task.completed })
-      setTasks(tasks.map(task => 
-        task.id === id ? { ...task, completed: !task.completed } : task
-      ))
-    } catch (error) {
-      console.error('更新任务失败:', error)
-      alert('更新任务失败')
-    }
-  }
+  const toggleTask = useCallback(async (id) => {
+    setTasks(prev => {
+      const task = prev.find(t => t.id === id)
+      if (!task) return prev
+      
+      // 乐观更新 UI
+      const newTasks = prev.map(t => 
+        t.id === id ? { ...t, completed: !t.completed } : t
+      )
+      
+      // 异步更新后端
+      api.updateTask(id, { completed: !task.completed }).catch(err => {
+        console.error('更新任务失败:', err)
+        // 如果失败，回滚状态 (这里简化处理，实际项目可重新拉取或提示)
+        loadTasks()
+      })
+      
+      return newTasks
+    })
+  }, [loadTasks])
 
   // 编辑任务
-  const editTask = async (id, updates) => {
+  const editTask = useCallback(async (id, updates) => {
     try {
-      await api.updateTask(id, updates)
-      setTasks(tasks.map(task => 
+      // 乐观更新
+      setTasks(prev => prev.map(task => 
         task.id === id ? { ...task, ...updates } : task
       ))
+      await api.updateTask(id, updates)
     } catch (error) {
       console.error('编辑任务失败:', error)
       alert('编辑任务失败')
+      loadTasks() // 回滚
     }
-  }
+  }, [loadTasks])
 
   // 删除任务
-  const deleteTask = async (id) => {
+  const deleteTask = useCallback(async (id) => {
     try {
+      // 乐观更新
+      setTasks(prev => prev.filter(task => task.id !== id))
       await api.deleteTask(id)
-      setTasks(tasks.filter(task => task.id !== id))
     } catch (error) {
       console.error('删除任务失败:', error)
       alert('删除任务失败')
+      loadTasks() // 回滚
     }
-  }
+  }, [loadTasks])
 
   // 拖拽排序
-  const reorderTasks = async (newTasks) => {
+  const reorderTasks = useCallback(async (newTasks) => {
     setTasks(newTasks)
     try {
       await api.reorderTasks(newTasks)
     } catch (error) {
       console.error('更新排序失败:', error)
-      // 失败时重新加载
       loadTasks()
     }
-  }
+  }, [loadTasks])
 
   // 分离未完成和已完成任务
   const activeTasks = tasks.filter(task => !task.completed)

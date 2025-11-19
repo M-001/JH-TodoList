@@ -25,7 +25,10 @@
     "date": "2025-11-18",
     "completed": false,
     "createdAt": 1763447331753,
-    "order": 3
+    "order": 3,
+    "priority": "P3",
+    "difficulty": "中",
+    "notes": "数据有问题，待晟迪和青钢联系之后再做"
   },
   {
     "id": "1763447327451",
@@ -33,7 +36,10 @@
     "date": "2025-11-18",
     "completed": false,
     "createdAt": 1763447327451,
-    "order": 4
+    "order": 4,
+    "priority": "P1",
+    "difficulty": "中",
+    "notes": ""
   },
   {
     "id": "1763447323040",
@@ -41,7 +47,9 @@
     "date": "2025-11-18",
     "completed": false,
     "createdAt": 1763447323040,
-    "order": 5
+    "order": 5,
+    "priority": "P3",
+    "difficulty": "易"
   },
   {
     "id": "1763447318676",
@@ -49,7 +57,9 @@
     "date": "2025-11-18",
     "completed": false,
     "createdAt": 1763447318676,
-    "order": 6
+    "order": 6,
+    "priority": "P3",
+    "difficulty": "易"
   },
   {
     "id": "1763447313861",
@@ -58,7 +68,7 @@
     "completed": false,
     "createdAt": 1763447313861,
     "order": 7,
-    "priority": "P2",
+    "priority": "P3",
     "difficulty": "难"
   },
   {

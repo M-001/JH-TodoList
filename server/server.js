@@ -56,21 +56,30 @@ app.get('/api/tasks', async (req, res) => {
 // 添加任务
 app.post('/api/tasks', async (req, res) => {
   try {
-    const { content, priority, difficulty } = req.body
-    if (!content || !content.trim()) {
+    const { content, priority, difficulty, notes } = req.body
+    
+    // 输入验证
+    if (!content || typeof content !== 'string' || !content.trim()) {
       return res.status(400).json({ error: '任务内容不能为空' })
     }
+    
+    const validPriorities = ['P1', 'P2', 'P3', 'P4']
+    const validDifficulties = ['易', '中', '难']
+    
+    const finalPriority = validPriorities.includes(priority) ? priority : 'P2'
+    const finalDifficulty = validDifficulties.includes(difficulty) ? difficulty : '中'
 
     const tasks = await readTasks()
     const newTask = {
       id: Date.now().toString(),
       content: content.trim(),
+      notes: notes ? notes.trim() : '', // 新增备注字段
       date: new Date().toISOString().split('T')[0],
       completed: false,
       createdAt: Date.now(),
       order: 0, // 新任务排在最前面
-      priority: priority || 'P2', // 默认 P2
-      difficulty: difficulty || '中' // 默认中等难度
+      priority: finalPriority,
+      difficulty: finalDifficulty
     }
 
     // 更新其他任务的 order

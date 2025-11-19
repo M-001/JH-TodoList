@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { priorityColors, difficultyColors } from '../utils/selectColor'
 import './TodoItem.css'
 
-function TodoItem({ 
+const TodoItem = memo(function TodoItem({ 
   task, 
   onToggle, 
   onEdit, 
@@ -14,18 +14,22 @@ function TodoItem({
   isCompleted 
 }) {
   const [isEditing, setIsEditing] = useState(false)
+  const [isNotesExpanded, setIsNotesExpanded] = useState(false)
   const [editValue, setEditValue] = useState(task.content)
+  const [editNotes, setEditNotes] = useState(task.notes || '')
   const [editPriority, setEditPriority] = useState(task.priority || 'P2')
   const [editDifficulty, setEditDifficulty] = useState(task.difficulty || '中')
 
   const handleEdit = () => {
     const contentChanged = editValue.trim() && editValue !== task.content
+    const notesChanged = editNotes.trim() !== (task.notes || '')
     const priorityChanged = editPriority !== task.priority
     const difficultyChanged = editDifficulty !== task.difficulty
     
-    if (contentChanged || priorityChanged || difficultyChanged) {
+    if (contentChanged || notesChanged || priorityChanged || difficultyChanged) {
       const updates = {}
       if (contentChanged) updates.content = editValue.trim()
+      if (notesChanged) updates.notes = editNotes.trim()
       if (priorityChanged) updates.priority = editPriority
       if (difficultyChanged) updates.difficulty = editDifficulty
       
@@ -33,6 +37,7 @@ function TodoItem({
     } else {
       // 恢复原值
       setEditValue(task.content)
+      setEditNotes(task.notes || '')
       setEditPriority(task.priority || 'P2')
       setEditDifficulty(task.difficulty || '中')
     }
@@ -42,15 +47,18 @@ function TodoItem({
   const handleStartEdit = () => {
     setIsEditing(true)
     setEditValue(task.content)
+    setEditNotes(task.notes || '')
     setEditPriority(task.priority || 'P2')
     setEditDifficulty(task.difficulty || '中')
   }
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.shiftKey) { // 允许 Shift+Enter 换行
+      e.preventDefault()
       handleEdit()
     } else if (e.key === 'Escape') {
       setEditValue(task.content)
+      setEditNotes(task.notes || '')
       setEditPriority(task.priority || 'P2')
       setEditDifficulty(task.difficulty || '中')
       setIsEditing(false)
@@ -66,7 +74,7 @@ function TodoItem({
       onDragEnd={onDragEnd}
     >
       <div className="todo-item-main">
-        <span className="drag-handle" title="拖动排序">☰</span>
+        <span className="drag-handle" title="拖动排序">⋮⋮</span>
         <input
           type="checkbox"
           className="todo-checkbox"
@@ -111,18 +119,48 @@ function TodoItem({
             )}
           </div>
           {isEditing ? (
-            <input
-              type="text"
-              className="todo-edit-input"
-              value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              autoFocus
-            />
+            <>
+              <input
+                type="text"
+                className="todo-edit-input"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                autoFocus
+                placeholder="任务内容"
+              />
+              <textarea
+                className="todo-edit-notes"
+                value={editNotes}
+                onChange={(e) => setEditNotes(e.target.value)}
+                placeholder="备注 (可选)"
+                rows={2}
+              />
+            </>
           ) : (
-            <span className="todo-text" onDoubleClick={handleStartEdit}>
-              {task.content}
-            </span>
+            <>
+              <span className="todo-text" onDoubleClick={handleStartEdit}>
+                {task.content}
+              </span>
+              {task.notes && (
+                <div className="todo-notes-section">
+                  <button 
+                    className={`notes-toggle-sm ${isNotesExpanded ? 'active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setIsNotesExpanded(!isNotesExpanded)
+                    }}
+                  >
+                    {isNotesExpanded ? '▼ 收起备注' : '▶ 查看备注'}
+                  </button>
+                  {isNotesExpanded && (
+                    <div className="todo-notes-content">
+                      {task.notes}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -136,10 +174,11 @@ function TodoItem({
             >
               ✓
             </button>
-            <button
+              <button
               className="cancel-button"
               onClick={() => {
                 setEditValue(task.content)
+                setEditNotes(task.notes || '')
                 setEditPriority(task.priority || 'P2')
                 setEditDifficulty(task.difficulty || '中')
                 setIsEditing(false)
@@ -170,7 +209,7 @@ function TodoItem({
       </div>
     </div>
   )
-}
+})
 
 export default TodoItem
 

@@ -1,29 +1,46 @@
 .todo-input-form {
   display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
+  flex-direction: column;
+  margin-bottom: 32px;
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  gap: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 16px;
   align-items: center;
+  width: 100%;
+}
+
+.todo-input-form.expanded {
+  border-radius: var(--radius-xl);
+}
+
+.todo-input-form:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .todo-input {
   flex: 1;
-  padding: 16px 20px;
-  font-size: 16px;
+  padding: 16px 24px;
+  font-size: 1rem;
   border: none;
-  border-radius: 12px;
-  background: white;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  background: transparent;
+  color: var(--text-main);
 }
 
 .todo-input:focus {
   outline: none;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
 }
 
 .todo-input::placeholder {
-  color: #999;
+  color: var(--text-light);
 }
 
 .todo-selectors {
@@ -33,73 +50,152 @@
 
 .priority-select,
 .difficulty-select {
-  padding: 12px 16px;
-  font-size: 14px;
-  font-weight: 700;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.priority-select option,
-.difficulty-select option {
-  background: white;
-  color: #333;
+  padding: 10px 16px;
+  font-size: 0.875rem;
   font-weight: 600;
+  border: none;
+  border-radius: var(--radius-lg);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  text-align: center;
 }
 
 .priority-select:hover,
 .difficulty-select:hover {
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
+  filter: brightness(1.1);
+  transform: translateY(-1px);
 }
 
-.priority-select:focus,
-.difficulty-select:focus {
-  outline: none;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+.priority-select:active,
+.difficulty-select:active {
+  transform: translateY(0);
+}
+
+.priority-select option,
+.difficulty-select option {
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.notes-toggle-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--bg-body);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+
+.notes-toggle-button:hover {
+  background: var(--bg-input);
+  color: var(--primary);
+}
+
+.notes-toggle-button.active {
+  background: var(--primary);
+  color: white;
 }
 
 .add-button {
-  padding: 16px 32px;
-  font-size: 16px;
+  padding: 12px 28px;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   transition: all 0.3s ease;
+  margin-right: 4px;
 }
 
 .add-button:hover {
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+  filter: brightness(1.1);
 }
 
 .add-button:active {
   transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.notes-input-container {
+  padding: 0 16px 16px 16px;
+  animation: slideDown 0.3s ease-out;
+  width: 100%;
+}
+
+.todo-notes-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 60px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.todo-notes-input:focus {
+  border-color: var(--primary);
+  background: white;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 768px) {
+  .input-row {
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+  }
+
   .todo-input-form {
-    flex-wrap: wrap;
+    padding: 0;
   }
 
   .todo-input {
     width: 100%;
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--bg-body);
   }
 
   .todo-selectors {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .priority-select,
+  .difficulty-select {
     flex: 1;
+  }
+
+  .notes-toggle-button {
+    width: 100%;
+    height: 36px;
   }
 
   .add-button {
-    flex: 1;
+    width: 100%;
+    margin-right: 0;
   }
 }
-
